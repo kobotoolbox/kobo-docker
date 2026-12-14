@@ -68,7 +68,9 @@ server {
     # /<username>/xformsManifest/<pk>
     # /<username>/xformsMedia/<pk>/<metadata>
     # /<username>/xformsMedia/<pk>/<metadata>\.<format>
-    location ~ ^/.+/(formList|submission|xformsManifest|xformsMedia) {
+    # Without `$`, it would also catch the internal redirects to the encrypted
+    # submissions, i.e. /protected-s3/<url>/submission.xml.enc
+    location ~ ^/.+/((formList|submission)$|(xformsManifest|xformsMedia)/) {
         # Proxy through uWSGI or Django webserver
         include /etc/nginx/includes/proxy_pass.conf;
     }
