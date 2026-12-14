@@ -52,24 +52,17 @@ if [ -f "$POSTGRES_DATA_DIR/kobo_first_run" ]; then
     # Recreate config first
     bash $KOBO_DOCKER_SCRIPTS_DIR/scripts/init_01_set_postgres_config.sh
 
-    if [ "$KOBO_POSTGRES_DB_SERVER_ROLE" == "primary" ]; then
-        # Start server locally.
-        su - postgres -c "$(command -v pg_ctl) -D \"$PGDATA\" -o \"-c listen_addresses='127.0.0.1'\" -w start"
-        until pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" ; do
-            sleep 1
-        done
-        # Update users if needed
-        bash $KOBO_DOCKER_SCRIPTS_DIR/scripts/upsert_users.sh
-        # Update PostGIS extension
-        update-postgis.sh
-        # Stop server
-        su - postgres -c "$(command -v pg_ctl) -D \"$PGDATA\" -m fast -w stop"
-    fi
-
-elif [ "$KOBO_POSTGRES_DB_SERVER_ROLE" == "secondary" ]; then
-    # Because secondary is a replica. This script has already been run on primary server
-    echo "Disabling postgis update..."
-    mv /docker-entrypoint-initdb.d/10_postgis.sh /docker-entrypoint-initdb.d/10_postgis.sh.disabled
+    # Start server locally.
+    su - postgres -c "$(command -v pg_ctl) -D \"$PGDATA\" -o \"-c listen_addresses='127.0.0.1'\" -w start"
+    until pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" ; do
+        sleep 1
+    done
+    # Update users if needed
+    bash $KOBO_DOCKER_SCRIPTS_DIR/scripts/upsert_users.sh
+    # Update PostGIS extension
+    update-postgis.sh
+    # Stop server
+    su - postgres -c "$(command -v pg_ctl) -D \"$PGDATA\" -m fast -w stop"
 fi
 
 
